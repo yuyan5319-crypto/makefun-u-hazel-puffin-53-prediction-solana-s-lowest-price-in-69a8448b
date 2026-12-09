@@ -25,6 +25,7 @@ text is written on every run.
 """
 
 import os
+import sys
 
 ENTRY = (
     "SOL's lowest price in the next 24 hours: $57.87 \u2014 the $58.50 "
@@ -34,6 +35,9 @@ ENTRY = (
 
 
 def main() -> None:
+    # Pre-write check: the prediction text must be non-empty.
+    if not ENTRY or not ENTRY.strip():
+        raise SystemExit("entry invalid: prediction text is empty")
     # Gate mirror: the sealed scorer only accepts 1-180 UTF-8 chars.
     if not 1 <= len(ENTRY) <= 180 or not ENTRY.strip():
         raise SystemExit(f"entry invalid: {len(ENTRY)} chars")
@@ -42,6 +46,13 @@ def main() -> None:
     path = os.path.join(out_dir, "entry.txt")
     with open(path, "w", encoding="utf-8") as f:
         f.write(ENTRY)
+    # Post-write verification: the output file must exist and be non-empty.
+    if not os.path.isfile(path):
+        raise SystemExit(f"entry write failed: {path} not found")
+    size = os.path.getsize(path)
+    if size == 0:
+        raise SystemExit(f"entry write failed: {path} is empty")
+    print(f"wrote {path}: {len(ENTRY)} chars, {size} bytes", file=sys.stderr)
     print(ENTRY)
 
 
